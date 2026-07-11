@@ -1,0 +1,70 @@
+version: '3.8'
+
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    ports:
+      - "8000:8000"
+    environment:
+      - DATABASE_URL=postgresql://cctv:cctv@db:5432/cctv
+      - POSTGRES_HOST=db
+      - POSTGRES_PORT=5432
+      - POSTGRES_DB=cctv
+      - POSTGRES_USER=cctv
+      - POSTGRES_PASSWORD=cctv
+      - CAMERA_0_URL=0
+      - CAMERA_0_ENABLED=true
+      - PERSON_DETECTOR_PATH=yolov8n.pt
+      - FIRE_DETECTOR_PATH=yolov8n-fire.pt
+    volumes:
+      - ./backend/logs:/app/logs
+      - ./backend/config:/app/config
+      - ./models:/app/models
+    depends_on:
+      - db
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    ports:
+      - "3000:80"
+    environment:
+      - VITE_API_URL=http://localhost:8000
+    depends_on:
+      - backend
+
+  db:
+    image: postgres:15
+    environment:
+      - POSTGRES_DB=cctv
+      - POSTGRES_USER=cctv
+      - POSTGRES_PASSWORD=cctv
+    volumes:
+      - postgres_data:/var/lib/postgresql/data/
+      - ./backend/db_init:/docker-entrypoint-initdb.d
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cctv"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  postgres_data:

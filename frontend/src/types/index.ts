@@ -8,13 +8,13 @@ export interface BoundingBox {
 export interface Detection {
   bbox: BoundingBox
   confidence: number
-  className: string
+  class_name: string
   model_name: string
 }
 
 export interface DetectionEvent {
   id: string
-  cameraId: string
+  camera_id: string
   model_name: string
   detection: Detection
   timestamp: string
@@ -22,7 +22,7 @@ export interface DetectionEvent {
 }
 
 export interface CameraStatus {
-  cameraId: string
+  camera_id: string
   status: 'online' | 'offline' | 'error'
   message?: string
 }

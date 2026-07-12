@@ -6,12 +6,13 @@ export class WebSocketClient {
   private reconnectInterval: number = 1000
   private maxReconnectInterval: number = 30000
   private reconnectTimer: number | null = null
-  private isConnected: boolean = false
+  private _isConnected: boolean = false
 
   // Event listeners
   private onConnectionListeners: ((connected: boolean) => void)[] = []
   private onDetectionListeners: ((event: DetectionEvent) => void)[] = []
   private onCameraStatusListeners: ((status: CameraStatus) => void)[] = []
+  private onFrameListeners: ((data: { camera_id: string; frame: string; detections: DetectionEvent[] }) => void)[] = []
 
   constructor(url: string = 'ws://localhost:8000/ws') {
     this.url = url
@@ -24,14 +25,14 @@ export class WebSocketClient {
 
     this.ws.onopen = () => {
       console.log('WebSocket connected')
-      this.isConnected = true
+      this._isConnected = true
       this.reconnectInterval = 1000
       this.onConnectionListeners.forEach((listener) => listener(true))
     }
 
     this.ws.onclose = () => {
       console.log('WebSocket disconnected')
-      this.isConnected = false
+      this._isConnected = false
       this.onConnectionListeners.forEach((listener) => listener(false))
       this.scheduleReconnect()
     }
@@ -57,6 +58,9 @@ export class WebSocketClient {
         break
       case 'camera_status':
         this.onCameraStatusListeners.forEach((listener) => listener(message.data))
+        break
+      case 'frame':
+        this.onFrameListeners.forEach((listener) => listener(message.data))
         break
       case 'heartbeat':
         // Handle heartbeat if needed
@@ -91,6 +95,10 @@ export class WebSocketClient {
     this.onCameraStatusListeners.push(callback)
   }
 
+  public onFrame(callback: (data: { camera_id: string; frame: string; detections: DetectionEvent[] }) => void): void {
+    this.onFrameListeners.push(callback)
+  }
+
   public send(message: any): void {
     if (this.ws && this.ws.readyState === WebSocket.OPEN) {
       this.ws.send(JSON.stringify(message))
@@ -108,10 +116,10 @@ export class WebSocketClient {
       this.ws = null
     }
 
-    this.isConnected = false
+    this._isConnected = false
   }
 
   public get isConnected(): boolean {
-    return this.isConnected
+    return this._isConnected
   }
 }

@@ -1,0 +1,71 @@
+# AI CCTV Monitoring System Configuration
+# This file contains the main configuration for the system.
+# Environment variables can override any of these values.
+
+# Camera Sources Configuration
+cameras:
+  - camera_id: "webcam_0"
+    source_url: "0"  # 0 for default webcam, or RTSP URL
+    source_type: "webcam"
+    enabled: true
+    frame_rate: 30
+    width: 1280
+    height: 720
+
+  - camera_id: "rtsp_camera_1"
+    source_url: "rtsp://example.com/stream"
+    source_type: "rtsp"
+    enabled: false
+    frame_rate: 30
+    width: 1280
+    height: 720
+
+# Detection Model Configuration
+models:
+  person_detector:
+    model_path: "yolov8n.pt"
+    confidence_threshold: 0.5
+    enabled: true
+    class_names:
+      - "person"
+
+  fire_detector:
+    model_path: "models/yolov8n-fire.pt"
+    confidence_threshold: 0.4
+    enabled: true
+    class_names:
+      - "fire"
+
+# Frame Processing Configuration
+processing:
+  frame_queue_size: 30
+  max_workers: 4
+  frame_processing_rate: 30  # frames per second
+
+# WebSocket Configuration
+websocket:
+  host: "0.0.0.0"
+  port: 8000
+  ping_interval: 25
+  ping_timeout: 20
+  max_connections: 100
+
+# Storage Configuration
+storage:
+  database_url: "sqlite:///./app.db"
+  retention_days: 30
+  retry_attempts: 3
+  retry_delay_ms: 1000
+
+# Logging Configuration
+logging:
+  level: "INFO"
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+  file: "logs/app.log"
+  max_bytes: 10485760  # 10MB
+  backup_count: 5
+
+# Health Check Configuration
+health_check:
+  enabled: true
+  interval_seconds: 30

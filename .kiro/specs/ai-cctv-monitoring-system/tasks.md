@@ -8,7 +8,7 @@ The implementation uses Python with FastAPI for the backend, React for the front
 
 ## Tasks
 
-- [x] 1. Set up project structure and core dependencies
+- [ ] 1. Set up project structure and core dependencies
   - Create backend directory structure (app/, models/, tests/, config/)
   - Create frontend directory structure (src/components/, src/services/, src/utils/)
   - Initialize Python virtual environment and install core dependencies (FastAPI, OpenCV, Ultralytics YOLO, SQLAlchemy, Pydantic)
@@ -26,14 +26,14 @@ The implementation uses Python with FastAPI for the backend, React for the front
     - Implement validation for confidence scores (0.0 <= confidence <= 1.0)
     - _Requirements: 2.4, 3.4, 2.5, 3.5_
 
-  - [ ]* 2.2 Write property test for detection event validation
+  - [ ]\* 2.2 Write property test for detection event validation
     - **Property 3: Detection Event Validation**
     - **Validates: Requirements 2.5, 3.4**
     - Use hypothesis to generate DetectionEvent objects with various field combinations
     - Verify validation correctly identifies missing fields, null values, invalid types
     - Test edge cases: empty strings, negative coordinates, confidence out of range
 
-  - [ ]* 2.3 Write property test for detection event serialization round-trip
+  - [ ]\* 2.3 Write property test for detection event serialization round-trip
     - **Property 5: Detection Event Serialization Round-Trip**
     - **Validates: Requirements 5.4, 5.5**
     - Generate random DetectionEvent objects
@@ -41,7 +41,7 @@ The implementation uses Python with FastAPI for the backend, React for the front
     - Validate floating-point precision for confidence scores
     - Validate timestamp preservation
 
-  - [ ]* 2.4 Write property test for fire detection priority assignment
+  - [ ]\* 2.4 Write property test for fire detection priority assignment
     - **Property 4: Fire Detection Priority Assignment**
     - **Validates: Requirements 3.5**
     - Generate DetectionEvent objects with different model_name values
@@ -64,7 +64,7 @@ The implementation uses Python with FastAPI for the backend, React for the front
     - Implement conversion between SQLAlchemy models and Pydantic domain models
     - _Requirements: 6.1, 6.4, 6.5_
 
-  - [ ]* 3.3 Write property test for query filter construction
+  - [ ]\* 3.3 Write property test for query filter construction
     - **Property 6: Query Filter Construction**
     - **Validates: Requirements 6.4**
     - Generate combinations of optional query parameters (camera_id, model_name, dates)
@@ -78,7 +78,7 @@ The implementation uses Python with FastAPI for the backend, React for the front
     - Implement background task to process retry queue
     - _Requirements: 10.3, 6.1_
 
-  - [ ]* 3.5 Write unit tests for storage service retry logic
+  - [ ]\* 3.5 Write unit tests for storage service retry logic
     - Mock database failures and verify retry attempts (up to 3 times)
     - Verify exponential backoff delays (1s, 2s, 4s)
     - Verify events added to retry queue after max attempts exceeded
@@ -104,7 +104,7 @@ The implementation uses Python with FastAPI for the backend, React for the front
     - Convert YOLO results to Detection objects
     - _Requirements: 3.1, 3.2, 3.3_
 
-  - [ ]* 4.4 Write property test for confidence threshold filtering
+  - [ ]\* 4.4 Write property test for confidence threshold filtering
     - **Property 2: Confidence Threshold Event Creation**
     - **Validates: Requirements 2.3, 3.3**
     - Generate detection results with various confidence scores (0.0 to 1.0)
@@ -119,21 +119,21 @@ The implementation uses Python with FastAPI for the backend, React for the front
     - Add error handling to prevent one model failure from blocking others
     - _Requirements: 8.3, 8.4, 8.5, 10.1, 12.3_
 
-  - [ ]* 4.6 Write property test for model execution filtering
+  - [ ]\* 4.6 Write property test for model execution filtering
     - **Property 8: Model Execution Filtering**
     - **Validates: Requirements 8.5**
     - Register multiple models and enable/disable different combinations
     - Verify only enabled models execute on frames
     - Verify disabled models are skipped
 
-  - [ ]* 4.7 Write property test for detection event aggregation
+  - [ ]\* 4.7 Write property test for detection event aggregation
     - **Property 10: Detection Event Aggregation**
     - **Validates: Requirements 12.4**
     - Generate detection results from multiple models on same frame
     - Verify aggregation preserves all detections without loss or duplication
     - Verify model_name preserved for each detection
 
-  - [ ]* 4.8 Write unit tests for model failure isolation
+  - [ ]\* 4.8 Write unit tests for model failure isolation
     - Mock one model to raise exception during inference
     - Verify other models continue processing
     - Verify error logged but doesn't propagate
@@ -149,7 +149,7 @@ The implementation uses Python with FastAPI for the backend, React for the front
     - Add frame queue with maxsize=30 to prevent memory overflow
     - _Requirements: 1.1, 1.2, 12.1_
 
-  - [ ]* 5.2 Write property test for camera URL validation
+  - [ ]\* 5.2 Write property test for camera URL validation
     - **Property 1: Camera URL Validation**
     - **Validates: Requirements 1.3**
     - Generate various URL formats (integers, rtsp://, http://, invalid strings)
@@ -163,7 +163,7 @@ The implementation uses Python with FastAPI for the backend, React for the front
     - Add error notification when camera connection fails
     - _Requirements: 1.3, 1.4, 1.5, 12.2_
 
-  - [ ]* 5.4 Write unit tests for camera connection validation
+  - [ ]\* 5.4 Write unit tests for camera connection validation
     - Test webcam validation with index 0
     - Test RTSP validation with valid and invalid URLs
     - Verify error logging when connection fails
@@ -199,7 +199,7 @@ The implementation uses Python with FastAPI for the backend, React for the front
     - Add message type tagging for frontend routing ("detection", "camera_status")
     - _Requirements: 5.1, 5.4_
 
-  - [ ]* 7.3 Write unit tests for WebSocket broadcast and error handling
+  - [ ]\* 7.3 Write unit tests for WebSocket broadcast and error handling
     - Mock WebSocket connections and verify broadcast reaches all clients
     - Verify failed connections removed automatically
     - Verify one client failure doesn't block others
@@ -234,7 +234,7 @@ The implementation uses Python with FastAPI for the backend, React for the front
     - GET `/api/config` - Return current configuration values
     - _Requirements: 11.5_
 
-  - [ ]* 8.6 Write integration tests for API endpoints
+  - [ ]\* 8.6 Write integration tests for API endpoints
     - Test camera CRUD operations with test database
     - Test detection query endpoint with various filter combinations
     - Verify pagination works correctly
@@ -257,7 +257,7 @@ The implementation uses Python with FastAPI for the backend, React for the front
     - Store metrics for API endpoint retrieval
     - _Requirements: 9.1, 9.2, 9.4_
 
-  - [ ]* 9.3 Write integration test for end-to-end pipeline
+  - [ ]\* 9.3 Write integration test for end-to-end pipeline
     - Create test camera with known frame containing detections
     - Run complete pipeline (capture → inference → publish → store)
     - Verify DetectionEvent stored in database
@@ -271,7 +271,7 @@ The implementation uses Python with FastAPI for the backend, React for the front
     - Validate camera URLs, model paths, thresholds, retention periods
     - _Requirements: 11.1, 11.2, 11.3_
 
-  - [ ]* 10.2 Write property test for configuration validation
+  - [ ]\* 10.2 Write property test for configuration validation
     - **Property 9: Configuration Validation**
     - **Validates: Requirements 11.4**
     - Generate configurations with missing/invalid fields
@@ -308,7 +308,7 @@ The implementation uses Python with FastAPI for the backend, React for the front
     - Add event listeners for connection status changes
     - _Requirements: 5.2, 5.3_
 
-  - [ ]* 12.3 Write unit tests for WebSocket client reconnection
+  - [ ]\* 12.3 Write unit tests for WebSocket client reconnection
     - Mock WebSocket connection failures
     - Verify exponential backoff delays (1s, 2s, 4s, ... 30s max)
     - Verify reconnection attempts continue until successful
@@ -333,7 +333,7 @@ The implementation uses Python with FastAPI for the backend, React for the front
     - Update status indicator when camera disconnects
     - _Requirements: 4.4, 4.5, 9.5_
 
-  - [ ]* 13.4 Write component tests for VideoCanvas
+  - [ ]\* 13.4 Write component tests for VideoCanvas
     - Test canvas renders correctly with test frame
     - Test bounding boxes drawn at correct coordinates
     - Test detection labels display correct information
@@ -359,7 +359,7 @@ The implementation uses Python with FastAPI for the backend, React for the front
     - Format CSV with proper headers and data
     - _Requirements: 7.4, 7.5_
 
-  - [ ]* 14.4 Write property test for CSV export format
+  - [ ]\* 14.4 Write property test for CSV export format
     - **Property 7: CSV Export Format Preservation**
     - **Validates: Requirements 7.5**
     - Generate lists of DetectionEvent objects
@@ -367,7 +367,7 @@ The implementation uses Python with FastAPI for the backend, React for the front
     - Parse CSV back and verify field values preserved
     - Test with various detection counts and field values
 
-  - [ ]* 14.5 Write component tests for DetectionHistory
+  - [ ]\* 14.5 Write component tests for DetectionHistory
     - Test filter inputs update correctly
     - Test API called with correct filter parameters
     - Test pagination controls work correctly
@@ -392,7 +392,7 @@ The implementation uses Python with FastAPI for the backend, React for the front
     - Connect to backend API for historical queries
     - _Requirements: 7.1, 7.2_
 
-  - [ ]* 15.4 Write integration tests for dashboard
+  - [ ]\* 15.4 Write integration tests for dashboard
     - Test dashboard renders all active cameras
     - Test navigation between live and history views
     - Test WebSocket connection established on mount
@@ -447,7 +447,7 @@ The implementation uses Python with FastAPI for the backend, React for the front
     - Return JSON with component health statuses
     - _Requirements: Infrastructure_
 
-  - [ ]* 18.3 Write integration test for application startup
+  - [ ]\* 18.3 Write integration test for application startup
     - Test configuration loading with valid and invalid configs
     - Test database initialization
     - Test model loading
@@ -469,7 +469,7 @@ The implementation uses Python with FastAPI for the backend, React for the front
     - _Requirements: 9.1, 9.2, 9.3, 9.4_
 
 - [ ] 20. Final integration and end-to-end testing
-  - [ ]* 20.1 Write end-to-end tests for complete system
+  - [ ]\* 20.1 Write end-to-end tests for complete system
     - Start complete stack with Docker Compose
     - Add test camera sources
     - Verify detections flow from capture → inference → storage → WebSocket → frontend
@@ -477,7 +477,7 @@ The implementation uses Python with FastAPI for the backend, React for the front
     - Test camera reconnection after simulated failure
     - _Requirements: All_
 
-  - [ ]* 20.2 Write performance tests
+  - [ ]\* 20.2 Write performance tests
     - Test frame processing latency meets <500ms target
     - Test WebSocket broadcast latency meets <200ms target
     - Test database query response time meets <2s target for 7-day queries
@@ -514,7 +514,10 @@ The implementation uses Python with FastAPI for the backend, React for the front
   "waves": [
     { "id": 0, "tasks": ["1.1"] },
     { "id": 1, "tasks": ["2.1", "3.1", "4.1", "10.1"] },
-    { "id": 2, "tasks": ["2.2", "2.3", "2.4", "3.2", "4.2", "4.3", "10.2", "10.3"] },
+    {
+      "id": 2,
+      "tasks": ["2.2", "2.3", "2.4", "3.2", "4.2", "4.3", "10.2", "10.3"]
+    },
     { "id": 3, "tasks": ["3.3", "3.4", "4.4", "4.5", "5.1"] },
     { "id": 4, "tasks": ["3.5", "4.6", "4.7", "4.8", "5.2", "5.3"] },
     { "id": 5, "tasks": ["5.4", "5.5", "7.1"] },

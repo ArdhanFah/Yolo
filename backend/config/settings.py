@@ -1,6 +1,10 @@
 """
 Configuration Settings
 """
+import sys
+import os
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
+
 from pydantic import BaseModel, Field, field_validator
 from pydantic_settings import BaseSettings
 from typing import Optional, Dict, Any
@@ -72,6 +76,7 @@ class Settings(BaseSettings):
     websocket: WebSocketConfig = WebSocketConfig()
     storage: StorageConfig = StorageConfig()
     logging: LoggingConfig = LoggingConfig()
+    health_check: Optional[Dict[str, Any]] = None
 
     server_host: str = Field(default="0.0.0.0")
     server_port: int = Field(default=8000, ge=1, le=65535)
@@ -89,6 +94,13 @@ class Settings(BaseSettings):
 
         with open(path) as f:
             config_data = yaml.safe_load(f)
+
+        if config_data and "cameras" in config_data and isinstance(config_data["cameras"], list):
+            cameras_dict = {}
+            for cam in config_data["cameras"]:
+                if "camera_id" in cam:
+                    cameras_dict[cam["camera_id"]] = cam
+            config_data["cameras"] = cameras_dict
 
         return cls(**config_data)
 

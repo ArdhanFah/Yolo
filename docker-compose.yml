@@ -21,16 +21,13 @@ services:
     volumes:
       - ./backend/logs:/app/logs
       - ./backend/config:/app/config
-      - ./models:/app/models
+      - ./backend/models:/app/models
+      - ./backend/app:/app/app
+      - ./backend/services:/app/services
     depends_on:
       - db
-    deploy:
-      resources:
-        reservations:
-          devices:
-            - driver: nvidia
-              count: 1
-              capabilities: [gpu]
+    devices:
+      - "/dev/video0:/dev/video0"
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
       interval: 30s
@@ -39,13 +36,15 @@ services:
       start_period: 40s
 
   frontend:
-    build:
-      context: ./frontend
-      dockerfile: Dockerfile
+    image: node:20-alpine
+    working_dir: /app
+    volumes:
+      - ./frontend:/app
     ports:
-      - "3000:80"
+      - "3005:5173"
     environment:
       - VITE_API_URL=http://localhost:8000
+    command: sh -c "npm install && npm run dev -- --host"
     depends_on:
       - backend
 

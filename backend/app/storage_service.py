@@ -7,6 +7,10 @@ from sqlalchemy import create_engine, asc, desc
 from sqlalchemy.orm import sessionmaker, Session
 from sqlalchemy.exc import SQLAlchemyError
 import time
+import logging
+import threading
+
+logger = logging.getLogger(__name__)
 
 from models.database import Base, DetectionEventModel, CameraSourceModel, SystemConfigModel
 from models.pydantic import DetectionEvent, CameraStatus
@@ -18,11 +22,14 @@ class DetectionRepository:
 
     def __init__(self, settings: Settings):
         self.settings = settings
+        engine_kwargs = {"pool_pre_ping": True}
+        if not settings.storage.database_url.startswith("sqlite"):
+            engine_kwargs["pool_size"] = 5
+            engine_kwargs["max_overflow"] = 10
+            
         self.engine = create_engine(
             settings.storage.database_url,
-            pool_pre_ping=True,
-            pool_size=5,
-            max_overflow=10
+            **engine_kwargs
         )
         self.SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=self.engine)
         self._init_db()
@@ -164,6 +171,9 @@ class StorageService:
         self.retry_queue: List[DetectionEvent] = []
         self.max_retries = settings.storage.retry_attempts
         self.retry_delay_ms = settings.storage.retry_delay_ms
+        self._running = True
+        self._retry_thread = threading.Thread(target=self._retry_loop, daemon=True)
+        self._retry_thread.start()
 
     def persist_detection(self, event: DetectionEvent) -> bool:
         """Persist a detection event with retry logic."""
@@ -173,31 +183,63 @@ class StorageService:
                 result = self.repository.save_detection(event)
                 if result:
                     return True
-                return False
+                raise ValueError("Repository save_detection returned None")
             except Exception as e:
-                print(f"Storage attempt {attempts + 1} failed: {e}")
                 attempts += 1
+                logger.error(f"Storage attempt {attempts}/{self.max_retries} failed for event {event.id}: {e}")
                 if attempts < self.max_retries:
-                    time.sleep(self.retry_delay_ms / 1000.0)
+                    # Exponential backoff
+                    delay = (self.retry_delay_ms / 1000.0) * (2 ** (attempts - 1))
+                    time.sleep(delay)
 
         # Add to retry queue if all attempts failed
         self.retry_queue.append(event)
-        print(f"Event added to retry queue: {event.id}")
+        logger.warning(f"Event added to retry queue: {event.id}. Current queue size: {len(self.retry_queue)}")
         return False
 
     def process_retry_queue(self) -> int:
         """Process events in the retry queue."""
+        if not self.retry_queue:
+            return 0
+        
+        logger.info(f"Processing retry queue containing {len(self.retry_queue)} events")
         processed = 0
         failed = []
 
-        for event in self.retry_queue:
-            if self.persist_detection(event):
-                processed += 1
-            else:
+        # We take a snapshot to avoid modifying while iterating
+        current_queue = list(self.retry_queue)
+        self.retry_queue = []
+
+        for event in current_queue:
+            # For queue retry, we try saving once directly
+            try:
+                result = self.repository.save_detection(event)
+                if result:
+                    processed += 1
+                else:
+                    failed.append(event)
+            except Exception as e:
+                logger.error(f"Failed to retry saving event {event.id}: {e}")
                 failed.append(event)
 
-        self.retry_queue = failed
+        # Re-append any failed events to the queue
+        self.retry_queue.extend(failed)
+        if processed > 0:
+            logger.info(f"Successfully processed {processed} events from retry queue. Remaining: {len(self.retry_queue)}")
         return processed
+
+    def _retry_loop(self) -> None:
+        """Background thread loop for processing the retry queue."""
+        while self._running:
+            try:
+                self.process_retry_queue()
+            except Exception as e:
+                logger.error(f"Error in retry background loop: {e}")
+            time.sleep(10.0)
+
+    def stop(self) -> None:
+        """Stop background threads."""
+        self._running = False
 
     def get_detections(
         self,
